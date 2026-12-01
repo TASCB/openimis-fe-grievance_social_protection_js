@@ -82,13 +82,14 @@ const TicketPrintCommentTemplate = forwardRef(({ ticketComments }, ref) => {
   const formatCommenterName = (commenterTypeName, commenter) => {
     if (!commenterTypeName) return 'Anonymous User';
 
+    const commenterData = commenter ? JSON.parse(JSON.parse(commenter)) : null;
+    if (!commenterData) return 'Anonymous User';
+
     if (commenterTypeName === 'individual') {
-      const commenterData = JSON.parse(JSON.parse(commenter));
       return `Individual: ${commenterData.firstName} ${commenterData.lastName}`;
     }
 
     if (commenterTypeName === 'user') {
-      const commenterData = JSON.parse(JSON.parse(commenter));
       return `User: ${commenterData.username}`;
     }
 
