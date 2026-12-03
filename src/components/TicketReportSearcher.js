@@ -15,11 +15,11 @@ import {
 } from "@openimis/fe-core";
 import {
   GRIEVANCE_REPORT_OPTIONS,
+  canViewReport,
   GRIEVANCE_REPORT_STATUS_ORDER,
   GRIEVANCE_REPORT_TYPES,
   MODULE_NAME,
   PAA_GRIEVANCE_FILTER_TYPES,
-  RIGHT_TICKET_SEARCH,
 } from "../constants";
 import { fetchGrievanceReports, fetchGrievanceReportsForExport } from "../actions";
 import TicketReportFilter from "./TicketReportFilter";
@@ -354,11 +354,14 @@ function TicketReportSearcher({
     return params;
   }, [applied, selectedReport]);
 
+  const mayView = canViewReport(rights, selectedReport);
+
   const fetchReports = useCallback(async () => {
+    if (!mayView) return;
     const response = await dispatch(fetchGrievanceReports(modulesManager, queryParams));
     const responseRows = response?.payload?.data?.grievanceReports;
     if (Array.isArray(responseRows)) setLoadedReports(responseRows);
-  }, [dispatch, modulesManager, queryParams]);
+  }, [dispatch, mayView, modulesManager, queryParams]);
 
   useEffect(() => {
     fetchReports();
@@ -421,13 +424,15 @@ function TicketReportSearcher({
     fetchingReports ||
     isExporting ||
     orderedReports.length === 0 ||
-    !rights.includes(RIGHT_TICKET_SEARCH);
+    !mayView;
 
   const exportFormats = [
     [EXPORT_FORMATS.CSV, "grievanceReport.exportCsv"],
     [EXPORT_FORMATS.EXCEL, "grievanceReport.exportExcel"],
     [EXPORT_FORMATS.PDF, "grievanceReport.exportPdf"],
   ];
+
+  if (!mayView) return null;
 
   return (
     <>

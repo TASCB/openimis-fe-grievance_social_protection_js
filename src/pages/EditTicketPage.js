@@ -36,6 +36,7 @@ import {
   EMPTY_STRING,
   LEGACY_REPORTER_TYPE,
   MODULE_NAME,
+  RIGHT_TICKET_ASSIGN,
   RIGHT_TICKET_EDIT,
   RIGHT_TICKET_RESOLVE,
   TICKET_STATUS,
@@ -678,7 +679,7 @@ class EditTicketPage extends Component {
                     module="core"
                     label="Assigned To/Attending Staff"
                     onChange={(v) => this.updateAttribute('attendingStaff', v)}
-                    readOnly={propsReadOnly}
+                    readOnly={propsReadOnly || !this.hasRight(RIGHT_TICKET_ASSIGN)}
                   />
                 </Grid>
                 <Grid item xs={6} className={classes.item}>

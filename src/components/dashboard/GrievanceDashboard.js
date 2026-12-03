@@ -15,8 +15,8 @@ import {
 import { fetchGrievanceDashboard } from "../../actions";
 import {
   GRIEVANCE_DASHBOARD_PERIODS,
-  GRIEVANCE_DASHBOARD_REPORTS,
   GRIEVANCE_DASHBOARD_WIDGETS,
+  canViewReport,
   MODULE_NAME,
 } from "../../constants";
 import { normalizeDate, normalizeId, parseLocationId } from "../TicketReportSearcher";
@@ -86,8 +86,8 @@ const defaultFilters = () => {
 };
 
 // Same filter semantics as the report pages: date range, agent and PAA.
-const buildParams = (filters) => {
-  const params = [`reports: [${GRIEVANCE_DASHBOARD_REPORTS.map((report) => `"${report}"`).join(", ")}]`];
+const buildParams = (filters, reports) => {
+  const params = [`reports: [${reports.map((report) => `"${report}"`).join(", ")}]`];
   const dateFrom = normalizeDate(filters.dateFrom?.value);
   const dateTo = normalizeDate(filters.dateTo?.value);
   const agentId = normalizeId(filters.agent?.value);
@@ -118,6 +118,16 @@ function GrievanceDashboard() {
     }),
     shallowEqual,
   );
+  const rights = useSelector((state) => state.core?.user?.i_user?.rights ?? EMPTY_SECTIONS);
+  // only the charts whose every report the user may see, and only their reports are asked for
+  const allowedWidgets = useMemo(
+    () => GRIEVANCE_DASHBOARD_WIDGETS.filter((widget) => widget.reports.every((report) => canViewReport(rights, report))),
+    [rights],
+  );
+  const allowedReports = useMemo(
+    () => [...new Set(allowedWidgets.flatMap((widget) => widget.reports))],
+    [allowedWidgets],
+  );
 
   const [filters, setFilters] = useState(defaultFilters);
   const [stacked, setStacked] = useState({ category: false, channel: false });
@@ -139,8 +149,8 @@ function GrievanceDashboard() {
   filtersRef.current = filters;
 
   const load = useCallback(
-    (current = filtersRef.current) => dispatch(fetchGrievanceDashboard(modulesManager, buildParams(current))),
-    [dispatch, modulesManager],
+    (current = filtersRef.current) => dispatch(fetchGrievanceDashboard(modulesManager, buildParams(current, allowedReports))),
+    [allowedReports, dispatch, modulesManager],
   );
   const refresh = useCallback(() => load(), [load]);
   const reset = useCallback(() => {
@@ -310,7 +320,7 @@ function GrievanceDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sections, stacked]);
 
-  const widgetById = Object.fromEntries(GRIEVANCE_DASHBOARD_WIDGETS.map((widget) => [widget.id, widget]));
+  const widgetById = Object.fromEntries(allowedWidgets.map((widget) => [widget.id, widget]));
 
   const periodOptions = GRIEVANCE_DASHBOARD_PERIODS.map((period) => ({
     value: period,
@@ -386,7 +396,7 @@ function GrievanceDashboard() {
 
       {!fetching && !error && (
         <Grid container spacing={2} className={classes.results}>
-          {WIDGET_ORDER.map((id) => {
+          {WIDGET_ORDER.filter((id) => widgetById[id]).map((id) => {
             const widget = widgetById[id];
             const config = widgets[id];
             const { data } = config;

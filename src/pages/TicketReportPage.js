@@ -3,7 +3,7 @@ import { withTheme, withStyles } from "@material-ui/core/styles";
 import { connect } from "react-redux";
 import { Helmet, useModulesManager, useTranslations } from "@openimis/fe-core";
 import TicketReportSearcher from "../components/TicketReportSearcher";
-import { MODULE_NAME, RIGHT_TICKET_SEARCH } from "../constants";
+import { MODULE_NAME, canViewAnyReport } from "../constants";
 
 function styles(theme) {
   return {
@@ -15,7 +15,7 @@ function TicketReportPage({ classes, match, rights }) {
   const modulesManager = useModulesManager();
   const { formatMessage } = useTranslations(MODULE_NAME, modulesManager);
   return (
-    rights.includes(RIGHT_TICKET_SEARCH) && (
+    canViewAnyReport(rights) && (
       <div className={classes.page}>
         <Helmet title={formatMessage("grievanceReport.title")} />
         <TicketReportSearcher initialReport={match?.params?.report} rights={rights} />

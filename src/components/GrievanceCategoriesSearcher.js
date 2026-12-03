@@ -24,7 +24,7 @@ import {
   formatMessageWithValues,
   historyPush,
 } from "@openimis/fe-core";
-import { MODULE_NAME, RIGHT_TICKET_DELETE, RIGHT_TICKET_EDIT } from "../constants";
+import { MODULE_NAME, RIGHT_GRIEVANCE_CATEGORY_UPDATE, RIGHT_GRIEVANCE_CATEGORY_DELETE } from "../constants";
 import { deleteGrievanceCategory, fetchGrievanceCategories } from "../actions";
 import GrievanceCategoryFilter from "./GrievanceCategoryFilter";
 
@@ -139,7 +139,7 @@ function GrievanceCategoriesSearcher({
       ),
       (category) => (
         <div className={classes.actionCell}>
-          {rights.includes(RIGHT_TICKET_EDIT) && (
+          {rights.includes(RIGHT_GRIEVANCE_CATEGORY_UPDATE) && (
             <Tooltip title={formatMessage(intl, MODULE_NAME, "grievanceCategory.editTooltip")}>
               <IconButton
                 className={classes.actionButton}
@@ -157,7 +157,7 @@ function GrievanceCategoriesSearcher({
               </IconButton>
             </Tooltip>
           )}
-          {rights.includes(RIGHT_TICKET_DELETE) && (
+          {rights.includes(RIGHT_GRIEVANCE_CATEGORY_DELETE) && (
             <Tooltip title={formatMessage(intl, MODULE_NAME, "grievanceCategory.deleteTooltip")}>
               <IconButton
                 className={classes.actionButton}

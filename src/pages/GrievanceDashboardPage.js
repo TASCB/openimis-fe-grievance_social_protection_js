@@ -2,7 +2,7 @@ import React from "react";
 import { withTheme, withStyles } from "@material-ui/core/styles";
 import { connect } from "react-redux";
 import GrievanceDashboard from "../components/dashboard/GrievanceDashboard";
-import { RIGHT_TICKET_SEARCH } from "../constants";
+import { RIGHT_GRIEVANCE_DASHBOARD } from "../constants";
 
 function styles(theme) {
   return {
@@ -12,7 +12,7 @@ function styles(theme) {
 
 function GrievanceDashboardPage({ classes, rights }) {
   return (
-    rights.includes(RIGHT_TICKET_SEARCH) && (
+    rights.includes(RIGHT_GRIEVANCE_DASHBOARD) && (
       <div className={classes.page}>
         <GrievanceDashboard />
       </div>

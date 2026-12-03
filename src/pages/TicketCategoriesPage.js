@@ -12,7 +12,7 @@ import {
   formatMessage,
 } from "@openimis/fe-core";
 
-import { MODULE_NAME, RIGHT_TICKET_ADD } from "../constants";
+import { MODULE_NAME, RIGHT_GRIEVANCE_CATEGORY_CREATE } from "../constants";
 import GrievanceCategoriesSearcher from "../components/GrievanceCategoriesSearcher";
 
 function styles(theme) {
@@ -31,7 +31,7 @@ function TicketCategoriesPage({ intl, classes, rights, modulesManager, history }
     <div className={classes.page}>
       <GrievanceCategoriesSearcher cacheFiltersKey="grievanceCategoryPageFiltersCache" />
 
-      {rights.includes(RIGHT_TICKET_ADD) &&
+      {rights.includes(RIGHT_GRIEVANCE_CATEGORY_CREATE) &&
         withTooltip(
           <div className={classes.fab}>
             <Fab color="primary" onClick={handleCreate}>

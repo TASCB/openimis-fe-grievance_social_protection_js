@@ -29,7 +29,9 @@ import EditTicketPage from '../pages/EditTicketPage';
 import AddTicketPage from '../pages/AddTicketPage';
 import TicketCommentPanel from './TicketCommentsPanel';
 import TicketAttachmentsPanel from './TicketAttachmentsPanel';
-import { MODULE_NAME, RIGHT_TICKET_SEARCH, TICKET_STATUSES } from '../constants';
+import {
+  MODULE_NAME, RIGHT_TICKET_REOPEN, RIGHT_TICKET_SEARCH, TICKET_STATUSES,
+} from '../constants';
 
 class TicketForm extends Component {
   constructor(props) {
@@ -191,7 +193,7 @@ class TicketForm extends Component {
     } = this.state;
 
     const readOnly = lockNew || !!ticket.validityTo || this.props.readOnly;
-    const actions = this.props.canEdit
+    const actions = (this.props.rights || []).includes(RIGHT_TICKET_REOPEN)
       ? [
         {
           doIt: this.reopenTicket,

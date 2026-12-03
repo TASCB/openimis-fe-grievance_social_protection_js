@@ -21,6 +21,11 @@ import {
   MODULE_NAME,
   RIGHT_TICKET_ADD,
   RIGHT_TICKET_SEARCH,
+  RIGHT_GRIEVANCE_DASHBOARD,
+  canViewAnyReport,
+  RIGHT_GRIEVANCE_CATEGORY_VIEW,
+  RIGHT_GRIEVANCE_TYPE_VIEW,
+  RIGHT_GRIEVANCE_CHANNEL_VIEW,
 } from "./constants";
 import TicketTypePicker from "./pickers/TicketTypePicker";
 import TicketCategoryPicker from "./pickers/TicketCategoryPicker";
@@ -237,7 +242,7 @@ const DEFAULT_CONFIG = {
       text: <FormattedMessage module={MODULE_NAME} id="reportTab.grievance" />,
       icon: <ListAlt />,
       route: "/reports?tab=grievance",
-      filter: (rights) => rights.includes(RIGHT_TICKET_SEARCH),
+      filter: (rights) => canViewAnyReport(rights),
       id: "grievance.reportsTab",
     },
     {
@@ -258,28 +263,28 @@ const DEFAULT_CONFIG = {
       text: <FormattedMessage module={MODULE_NAME} id="menu.grievance.categories" />,
       icon: <ListAlt />,
       route: `/${ROUTE_TICKET_CATEGORIES}`,
-      filter: (rights) => rights.includes(RIGHT_TICKET_SEARCH),
+      filter: (rights) => rights.includes(RIGHT_GRIEVANCE_CATEGORY_VIEW),
       id: "grievance.categories",
     },
     {
       text: <FormattedMessage module={MODULE_NAME} id="menu.grievance.types" />,
       icon: <ListAlt />,
       route: `/${ROUTE_TICKET_TYPES}`,
-      filter: (rights) => rights.includes(RIGHT_TICKET_SEARCH),
+      filter: (rights) => rights.includes(RIGHT_GRIEVANCE_TYPE_VIEW),
       id: "grievance.types",
     },
     {
       text: <FormattedMessage module={MODULE_NAME} id="menu.grievance.channels" />,
       icon: <ListAlt />,
       route: `/${ROUTE_TICKET_CHANNELS}`,
-      filter: (rights) => rights.includes(RIGHT_TICKET_SEARCH),
+      filter: (rights) => rights.includes(RIGHT_GRIEVANCE_CHANNEL_VIEW),
       id: "grievance.channels",
     },
     {
       text: <FormattedMessage module={MODULE_NAME} id="menu.grievance.dashboard" />,
       icon: <Dashboard />,
       route: `/${ROUTE_TICKET_DASHBOARD}`,
-      filter: (rights) => rights.includes(RIGHT_TICKET_SEARCH),
+      filter: (rights) => rights.includes(RIGHT_GRIEVANCE_DASHBOARD),
       id: "grievance.dashboard",
     },
   ],

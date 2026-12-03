@@ -25,10 +25,10 @@ import {
 } from "../actions";
 import {
   MODULE_NAME,
-  RIGHT_TICKET_ADD,
-  RIGHT_TICKET_DELETE,
-  RIGHT_TICKET_EDIT,
-  RIGHT_TICKET_SEARCH,
+  RIGHT_GRIEVANCE_CATEGORY_VIEW,
+  RIGHT_GRIEVANCE_CATEGORY_CREATE,
+  RIGHT_GRIEVANCE_CATEGORY_UPDATE,
+  RIGHT_GRIEVANCE_CATEGORY_DELETE,
 } from "../constants";
 
 const styles = (theme) => ({ page: theme.page });
@@ -53,7 +53,7 @@ function GrievanceCategoryFormPage(props) {
   const confirmedAction = useRef(null);
 
   const isCreate = mode === "create";
-  const canEdit = rights.includes(RIGHT_TICKET_EDIT);
+  const canEdit = rights.includes(RIGHT_GRIEVANCE_CATEGORY_UPDATE);
   const readOnly = !isCreate && !canEdit;
 
   useEffect(() => {
@@ -124,13 +124,13 @@ function GrievanceCategoryFormPage(props) {
       : "grievanceCategory.viewPageTitle";
 
   const canAccess = isCreate
-    ? rights.includes(RIGHT_TICKET_ADD)
-    : canEdit || rights.includes(RIGHT_TICKET_SEARCH);
+    ? rights.includes(RIGHT_GRIEVANCE_CATEGORY_CREATE)
+    : canEdit || rights.includes(RIGHT_GRIEVANCE_CATEGORY_VIEW);
 
   if (!canAccess) return null;
 
   const actions =
-    !isCreate && rights.includes(RIGHT_TICKET_DELETE)
+    !isCreate && rights.includes(RIGHT_GRIEVANCE_CATEGORY_DELETE)
       ? [
           {
             doIt: onDelete,

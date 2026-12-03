@@ -25,10 +25,10 @@ import {
 } from "../actions";
 import {
   MODULE_NAME,
-  RIGHT_TICKET_ADD,
-  RIGHT_TICKET_DELETE,
-  RIGHT_TICKET_EDIT,
-  RIGHT_TICKET_SEARCH,
+  RIGHT_GRIEVANCE_TYPE_VIEW,
+  RIGHT_GRIEVANCE_TYPE_CREATE,
+  RIGHT_GRIEVANCE_TYPE_UPDATE,
+  RIGHT_GRIEVANCE_TYPE_DELETE,
 } from "../constants";
 
 const styles = (theme) => ({ page: theme.page });
@@ -53,7 +53,7 @@ function GrievanceTypeFormPage(props) {
   const confirmedAction = useRef(null);
 
   const isCreate = mode === "create";
-  const canEdit = rights.includes(RIGHT_TICKET_EDIT);
+  const canEdit = rights.includes(RIGHT_GRIEVANCE_TYPE_UPDATE);
   const readOnly = !isCreate && !canEdit;
 
   useEffect(() => {
@@ -123,13 +123,13 @@ function GrievanceTypeFormPage(props) {
       : "grievanceType.viewPageTitle";
 
   const canAccess = isCreate
-    ? rights.includes(RIGHT_TICKET_ADD)
-    : canEdit || rights.includes(RIGHT_TICKET_SEARCH);
+    ? rights.includes(RIGHT_GRIEVANCE_TYPE_CREATE)
+    : canEdit || rights.includes(RIGHT_GRIEVANCE_TYPE_VIEW);
 
   if (!canAccess) return null;
 
   const actions =
-    !isCreate && rights.includes(RIGHT_TICKET_DELETE)
+    !isCreate && rights.includes(RIGHT_GRIEVANCE_TYPE_DELETE)
       ? [
           {
             doIt: onDelete,

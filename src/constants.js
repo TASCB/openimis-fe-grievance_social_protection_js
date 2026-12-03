@@ -23,6 +23,23 @@ export const RIGHT_TICKET_DELETE = 127003;
 export const RIGHT_TICKET_COMMENT_VIEW = 127004;
 export const RIGHT_TICKET_COMMENT_CREATE = 127005;
 export const RIGHT_TICKET_RESOLVE = 127006;
+export const RIGHT_TICKET_APPROVE_SENSITIVE = 127007;
+// Split out of RIGHT_TICKET_EDIT: choosing the handler and reopening.
+export const RIGHT_TICKET_ASSIGN = 127008;
+export const RIGHT_TICKET_REOPEN = 127009;
+// The setup lists: open the list's page, add, edit, delete. Filing reads the lists with RIGHT_TICKET_SEARCH.
+export const RIGHT_GRIEVANCE_CATEGORY_VIEW = 127100;
+export const RIGHT_GRIEVANCE_CATEGORY_CREATE = 127101;
+export const RIGHT_GRIEVANCE_CATEGORY_UPDATE = 127102;
+export const RIGHT_GRIEVANCE_CATEGORY_DELETE = 127103;
+export const RIGHT_GRIEVANCE_TYPE_VIEW = 127110;
+export const RIGHT_GRIEVANCE_TYPE_CREATE = 127111;
+export const RIGHT_GRIEVANCE_TYPE_UPDATE = 127112;
+export const RIGHT_GRIEVANCE_TYPE_DELETE = 127113;
+export const RIGHT_GRIEVANCE_CHANNEL_VIEW = 127120;
+export const RIGHT_GRIEVANCE_CHANNEL_CREATE = 127121;
+export const RIGHT_GRIEVANCE_CHANNEL_UPDATE = 127122;
+export const RIGHT_GRIEVANCE_CHANNEL_DELETE = 127123;
 
 export const MODULE_NAME = "grievanceSocialProtection";
 export const FETCH_INDIVIDUAL_REF = "individual.actions.fetchIndividuals";
@@ -50,6 +67,30 @@ export const GRIEVANCE_REPORT_TYPES = {
   SUMMARY: "SUMMARY",
   TREND: "TREND",
 };
+
+// Each report has its own right, and the dashboard one too: a chart shows only when the user holds
+// the dashboard right and the rights of every report it is drawn from.
+export const RIGHT_GRIEVANCE_DASHBOARD = 127200;
+export const GRIEVANCE_REPORT_RIGHTS = {
+  SUMMARY: 127201,
+  TREND: 127202,
+  CATEGORY: 127203,
+  CHANNEL: 127204,
+  RESOLUTION_STATUS: 127205,
+  STATUS_BY_TYPE: 127206,
+  STATUS_BY_CATEGORY: 127207,
+  STATUS_BY_CHANNEL: 127208,
+  STATUS_BY_PAA: 127209,
+  PAA_SUMMARY: 127210,
+  PAA_WITHOUT_GRIEVANCES: 127211,
+  CLOSURE_TIMELINE: 127212,
+  CLOSURE_TIMELINE_BY_PAA: 127213,
+  OVERDUE_BY_PAA: 127214,
+  CUSTOM: 127215,
+};
+export const canViewReport = (rights, report) => (rights || []).includes(GRIEVANCE_REPORT_RIGHTS[report]);
+export const canViewAnyReport = (rights) =>
+  Object.values(GRIEVANCE_REPORT_RIGHTS).some((right) => (rights || []).includes(right));
 
 export const GRIEVANCE_DASHBOARD_PERIODS = ["MONTH", "WEEK", "DAY"];
 
