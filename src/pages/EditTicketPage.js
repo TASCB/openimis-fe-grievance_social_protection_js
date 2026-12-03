@@ -41,6 +41,7 @@ import {
   RIGHT_TICKET_RESOLVE,
   TICKET_STATUS,
   TICKET_STATUSES,
+  TICKET_STATUS_MOVES,
 } from '../constants';
 import TicketPrintTemplate from '../components/TicketPrintTemplate';
 import GrievantTypePicker from '../pickers/GrievantTypePicker';
@@ -148,16 +149,15 @@ class EditTicketPage extends Component {
     this.canEditTicket() && this.canResolveTicket()
   );
 
-  availableStatuses = () => (
-    this.canResolveTicket()
-      ? TICKET_STATUS
-      : TICKET_STATUS.filter(
-        (status) => ![
-          TICKET_STATUSES.RESOLVED,
-          TICKET_STATUSES.CLOSED,
-        ].includes(status),
-      )
-  );
+  // the stored status and the moves allowed from it; resolving and closing also need the resolve right
+  availableStatuses = () => {
+    const current = this.props.ticket?.status;
+    const moves = (TICKET_STATUS_MOVES[current] || []).filter(
+      (status) => this.canResolveTicket()
+        || ![TICKET_STATUSES.RESOLVED, TICKET_STATUSES.CLOSED].includes(status),
+    );
+    return TICKET_STATUS.filter((status) => status === current || moves.includes(status));
+  };
 
   persistTicket = () => {
     this.props.updateTicket(

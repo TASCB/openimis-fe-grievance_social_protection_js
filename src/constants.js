@@ -13,6 +13,16 @@ export const TICKET_STATUS = [
   TICKET_STATUSES.CLOSED,
 ];
 
+// The status moves an edit may make (the backend refuses the rest); reopening has its own action.
+// Work moves a grievance to In progress, so an untouched Received grievance cannot be resolved or closed.
+export const TICKET_STATUS_MOVES = {
+  [TICKET_STATUSES.RECEIVED]: [TICKET_STATUSES.IN_PROGRESS],
+  [TICKET_STATUSES.OPEN]: [TICKET_STATUSES.IN_PROGRESS],
+  [TICKET_STATUSES.IN_PROGRESS]: [TICKET_STATUSES.RESOLVED, TICKET_STATUSES.CLOSED],
+  [TICKET_STATUSES.RESOLVED]: [TICKET_STATUSES.CLOSED],
+  [TICKET_STATUSES.CLOSED]: [],
+};
+
 export const TICKET_PRIORITY = ["Critical", "High", "Normal", "Low"];
 
 export const RIGHT_TICKET = 127000;
