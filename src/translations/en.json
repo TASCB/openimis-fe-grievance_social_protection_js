@@ -424,5 +424,13 @@
   "grievanceDashboard.widget.closureByPaa": "Closure time by PAA",
   "grievanceDashboard.widget.closureByPaa.subtitle": "Grievance Closure Timelines by PAA report · slowest 10",
   "grievanceDashboard.widget.coverageGap": "Coverage gap",
-  "grievanceDashboard.widget.coverageGap.subtitle": "PAAs With No Grievances report"
+  "grievanceDashboard.widget.coverageGap.subtitle": "PAAs With No Grievances report",
+  "grievance_social_protection.gql_query_tickets_perms": "Grievance | View Grievances",
+  "grievance_social_protection.gql_query_comments_perms": "Grievance | View Grievance Comments",
+  "grievance_social_protection.gql_mutation_create_tickets_perms": "Grievance | Add Grievance",
+  "grievance_social_protection.gql_mutation_update_tickets_perms": "Grievance | Edit Grievance",
+  "grievance_social_protection.gql_mutation_delete_tickets_perms": "Grievance | Delete Grievance",
+  "grievance_social_protection.gql_mutation_create_comment_perms": "Grievance | Add Grievance Comment",
+  "grievance_social_protection.gql_mutation_resolve_grievance_perms": "Grievance | Resolve Grievance",
+  "grievance_social_protection.gql_mutation_approve_sensitive_closure_perms": "Grievance | Approve Sensitive Grievance Closure"
 }
