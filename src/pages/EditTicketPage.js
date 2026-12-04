@@ -327,6 +327,76 @@ class EditTicketPage extends Component {
     );
   };
 
+  // What Resolve recorded (backend json_ext.resolution) and the comment marked as the resolution.
+  resolutionRecord = () => {
+    const { ticket } = this.props;
+    let jsonExt = ticket?.jsonExt ?? {};
+    if (typeof jsonExt === 'string') {
+      try {
+        jsonExt = JSON.parse(jsonExt);
+      } catch (e) {
+        jsonExt = {};
+      }
+    }
+    const recorded = jsonExt?.resolution ?? {};
+    const note = (this.props.comments ?? []).find((comment) => comment.isResolution)?.comment;
+    const outcome = this.resolutionOutcomes().find((item) => item.code === recorded.outcome)?.label
+      ?? recorded.outcome;
+    return {
+      outcome,
+      resolvedBy: recorded.resolved_by,
+      resolvedOn: localDay(recorded.resolved_at),
+      complainantInformed: recorded.complainant_informed,
+      note,
+    };
+  };
+
+  // Read-only: the resolution is recorded with Resolve and Close, never typed here.
+  renderResolution = () => {
+    const { classes, intl, ticket } = this.props;
+    const label = (key) => formatMessage(intl, MODULE_NAME, key);
+    const done = [TICKET_STATUSES.RESOLVED, TICKET_STATUSES.CLOSED].includes(ticket?.status);
+    if (!done) {
+      return (
+        <Grid item xs={12} className={classes.item}>
+          <Typography variant="body2" color="textSecondary" data-testid="grievance-resolution-none">
+            {label('ticket.resolution.none')}
+          </Typography>
+        </Grid>
+      );
+    }
+    const record = this.resolutionRecord();
+    const field = (key, value, xs = 3) => (
+      <Grid item xs={12} sm={6} md={xs} className={classes.item} key={key}>
+        <TextInput
+          module={MODULE_NAME}
+          label={`ticket.resolution.${key}`}
+          value={value || EMPTY_STRING}
+          onChange={() => null}
+          readOnly
+        />
+      </Grid>
+    );
+    return (
+      <>
+        {field('outcome', record.outcome)}
+        {field('resolvedBy', record.resolvedBy)}
+        {field('resolvedOn', record.resolvedOn)}
+        {field('complainantInformed', record.complainantInformed)}
+        <Grid item xs={12} className={classes.item}>
+          <TextInput
+            module={MODULE_NAME}
+            label="ticket.resolution.note"
+            value={record.note || label('ticket.resolution.noteHidden')}
+            onChange={() => null}
+            multiline
+            readOnly
+          />
+        </Grid>
+      </>
+    );
+  };
+
   renderDialog = () => {
     const {
       dialog, dialogText, outcome, complainantInformed,
@@ -959,15 +1029,7 @@ class EditTicketPage extends Component {
               </Grid>
               <Divider />
               <Grid container className={classes.item}>
-                <Grid item xs={4} className={classes.item}>
-                  <TextInput
-                    label="ticket.resolution"
-                    value={stateEdited.resolution}
-                    onChange={(v) => this.updateAttribute('resolution', v)}
-                    required={false}
-                    readOnly={propsReadOnly}
-                  />
-                </Grid>
+                {this.renderResolution()}
                 <Grid item xs={11} className={classes.item} />
                 {this.canEditTicket() && (
                   <Grid item xs={1} className={classes.item}>

@@ -489,5 +489,12 @@
   "ticket.handledBy": "Handled by",
   "ticket.location": "Location",
   "ticket.location.none": "No location recorded",
-  "ticket.action.reopen": "Reopen"
+  "ticket.action.reopen": "Reopen",
+  "ticket.resolution.none": "Not resolved yet. Use Resolve once the work is done.",
+  "ticket.resolution.outcome": "Outcome",
+  "ticket.resolution.resolvedBy": "Resolved by",
+  "ticket.resolution.resolvedOn": "Resolved on",
+  "ticket.resolution.complainantInformed": "Complainant informed",
+  "ticket.resolution.note": "What was done",
+  "ticket.resolution.noteHidden": "See the comment marked as the resolution"
 }
