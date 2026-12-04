@@ -147,7 +147,7 @@ class EditTicketPage extends Component {
     if (this.props.edited_id) {
       this.setState({ grievanceConfig: this.props.grievanceConfig });
       this.setState({ stateEdited: this.props.ticket });
-      if (this.props.ticket.reporter) {
+      if (this.props.ticket?.reporter) {
         this.setState({ reporter: parseSerializedReporter(this.props.ticket.reporter) ?? {} });
       }
     }

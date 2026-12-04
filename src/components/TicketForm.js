@@ -107,9 +107,11 @@ class TicketForm extends Component {
     );
   };
 
+  // After a mutation, reload the grievance. An open grievance reloads by its own id: fe-core sets
+  // mutation.id to the mutation log's internalId, not the ticket's, so it must not be used here.
+  // A new grievance has no id yet and is found by the client mutation id.
   fetchChangedTicket = () => {
-    const changedTicketId = this.props?.mutation?.id
-      || (this.state.ticketUuid ? this.props?.ticket?.id : null);
+    const changedTicketId = this.state.ticketUuid || null;
     const clientMutationId = this.props?.mutation?.clientMutationId;
 
     if (changedTicketId) {
@@ -190,7 +192,7 @@ class TicketForm extends Component {
     return (
       <>
         <ProgressOrError progress={fetchingTicket} error={errorTicket} />
-        {(!!fetchedTicket || !ticketUuid) && (
+        {((!!fetchedTicket && !!this.props.ticket) || !ticketUuid) && (
         <Form
           module={MODULE_NAME}
           edited_id={ticketUuid}
