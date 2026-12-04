@@ -5,17 +5,16 @@
 import React, { Component } from 'react';
 import { injectIntl } from 'react-intl';
 import { connect } from 'react-redux';
-import LockOpenIcon from '@material-ui/icons/LockOpen';
 import {
   Form, formatGQLString, formatMessageWithValues, journalize, ProgressOrError,
-  withModulesManager, formatMessage,
+  withModulesManager,
 } from '@openimis/fe-core';
 import { bindActionCreators } from 'redux';
 import {
   clearTicket,
   clearPendingAttachments,
   fetchComments, fetchGrievanceConfiguration,
-  fetchTicket, reopenTicket,
+  fetchTicket,
   uploadTicketAttachments,
 } from '../actions';
 import { ticketLabel } from '../utils/utils';
@@ -30,7 +29,7 @@ import AddTicketPage from '../pages/AddTicketPage';
 import TicketCommentPanel from './TicketCommentsPanel';
 import TicketAttachmentsPanel from './TicketAttachmentsPanel';
 import {
-  MODULE_NAME, RIGHT_TICKET_REOPEN, RIGHT_TICKET_SEARCH, TICKET_STATUSES,
+  MODULE_NAME, RIGHT_TICKET_SEARCH,
 } from '../constants';
 
 class TicketForm extends Component {
@@ -167,14 +166,6 @@ class TicketForm extends Component {
     this.setState({ ticket });
   };
 
-  reopenTicket = () => {
-    const { intl, ticket } = this.props;
-    this.props.reopenTicket(
-      ticket.id,
-      formatMessage(intl, MODULE_NAME, 'reopenTicket.mutation.label'),
-    );
-  };
-
   render() {
     const {
       fetchingTicket,
@@ -193,16 +184,8 @@ class TicketForm extends Component {
     } = this.state;
 
     const readOnly = lockNew || !!ticket.validityTo || this.props.readOnly;
-    const actions = (this.props.rights || []).includes(RIGHT_TICKET_REOPEN)
-      ? [
-        {
-          doIt: this.reopenTicket,
-          icon: <LockOpenIcon />,
-          onlyIfDirty: ticket.status !== TICKET_STATUSES.CLOSED,
-          disabled: ticket.isHistory,
-        },
-      ]
-      : [];
+    // every status action, Reopen included, is a button in the grievance's header (EditTicketPage)
+    const actions = [];
 
     return (
       <>
@@ -248,7 +231,6 @@ const mapStateToProps = (state, props) => ({
 const mapDispatchToProps = (dispatch) => bindActionCreators({
   fetchTicket,
   fetchComments,
-  reopenTicket,
   fetchGrievanceConfiguration,
   uploadTicketAttachments,
   clearPendingAttachments,

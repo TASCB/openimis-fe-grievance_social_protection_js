@@ -210,7 +210,7 @@
   "menu.grievance.channels": "Grievance Channels",
   "grievanceSocialProtection.dialogs.GrievanceConfigurationDialog.dialogHeader": "Please fill the config.",
   "grievanceSocialProtection.dialogs.GrievanceConfigurationDialog.dialogBody": "Go to django admin panel and set up missing values: {configString}",
-  "reopenTicket.mutation.label": "Reopen Ticket",
+  "reopenTicket.mutation.label": "Reopen grievance {code}",
   "resolveGrievanceByComment.mutation.label": "Resolve Ticket using comment",
   "showHistory": "Show History",
   "tickets.version": "Version",
@@ -486,5 +486,8 @@
   "closeTicket.mutation.label": "Close grievance {code}",
   "grievanceChannel.default": "Default",
   "grievanceChannel.protectedHelp": "This is a default channel. The web and mobile apps and the USSD service file grievances under it, so it cannot be changed or deleted.",
-  "ticket.handledBy": "Handled by"
+  "ticket.handledBy": "Handled by",
+  "ticket.location": "Location",
+  "ticket.location.none": "No location recorded",
+  "ticket.action.reopen": "Reopen"
 }

@@ -22,6 +22,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  Chip,
   MenuItem,
   TextField,
 } from '@material-ui/core';
@@ -37,7 +38,7 @@ import { injectIntl } from 'react-intl';
 import _ from 'lodash';
 import { Save } from '@material-ui/icons';
 import {
-  closeTicket, updateTicket, fetchTicket, resolveGrievance, sendBackTicket,
+  closeTicket, updateTicket, fetchTicket, resolveGrievance, sendBackTicket, reopenTicket,
 } from '../actions';
 import {
   EMPTY_STRING,
@@ -46,6 +47,7 @@ import {
   RIGHT_TICKET_ASSIGN,
   RIGHT_TICKET_CLOSE,
   RIGHT_TICKET_EDIT,
+  RIGHT_TICKET_REOPEN,
   RIGHT_TICKET_RESOLVE,
   TICKET_STATUSES,
 } from '../constants';
@@ -63,6 +65,7 @@ import {
   HOUSEHOLD_REPORTER_TYPE,
 } from '../utils/externalReporter';
 import HouseholdComplainantPicker from '../pickers/HouseholdComplainantPicker';
+import { isAppChannel } from '../pickers/ChannelPicker';
 import HouseholdComplainantFields from '../components/HouseholdComplainantFields';
 import LegacyHouseholdComplainantPicker from '../pickers/LegacyHouseholdComplainantPicker';
 import LegacyHouseholdComplainantFields from '../components/LegacyHouseholdComplainantFields';
@@ -81,7 +84,19 @@ const styles = (theme) => ({
     display: 'flex',
     flexWrap: 'wrap',
     gap: theme.spacing(1),
-    marginTop: theme.spacing(1),
+  },
+  header: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(2),
+    padding: theme.spacing(2),
+  },
+  headerTitle: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1.5),
   },
 });
 
@@ -153,7 +168,7 @@ class EditTicketPage extends Component {
 
   // Each status change is an action with its own right; the status field itself is read-only.
   //   Received/Open -> Start work (edit)   In progress -> Resolve (resolve), Close (resolve + close)
-  //   Resolved -> Confirm and close, Send back (close)   Closed -> Reopen (in the form's toolbar)
+  //   Resolved -> Confirm and close, Send back (close)   Closed -> Reopen (reopen)
   statusActions = () => {
     const status = this.status();
     const can = (...rights) => rights.every(this.hasRight);
@@ -175,7 +190,14 @@ class EditTicketPage extends Component {
         ]
         : [];
     }
+    if (status === TICKET_STATUSES.CLOSED) {
+      return can(RIGHT_TICKET_REOPEN) ? [{ id: 'reopen', run: this.reopen }] : [];
+    }
     return [];
+  };
+
+  reopen = () => {
+    this.props.reopenTicket(this.props.ticket.id, this.mutationLabel('reopenTicket.mutation.label'));
   };
 
   resolutionOutcomes = () => this.props.grievanceConfig?.resolutionOutcomes ?? [];
@@ -256,6 +278,53 @@ class EditTicketPage extends Component {
       return;
     }
     this.persistTicket();
+  };
+
+  // Region › District › Ward › Village, as far down as was recorded
+  locationLabel = () => {
+    const ticket = this.props.ticket ?? {};
+    return [ticket.region, ticket.district, ticket.ward, ticket.village]
+      .map((location) => location?.name)
+      .filter(Boolean)
+      .join(' › ');
+  };
+
+  // The grievance's code and status, with every action allowed now, at the top of the page.
+  renderHeader = (readOnly) => {
+    const { classes, ticket } = this.props;
+    const closed = ticket?.status === TICKET_STATUSES.CLOSED;
+    const actions = readOnly && !closed ? [] : this.statusActions();
+    return (
+      <Paper className={`${classes.paper} ${classes.header}`} data-testid="grievance-header">
+        <div className={classes.headerTitle}>
+          <Typography variant="h6" component="h1">{ticket?.code ?? EMPTY_STRING}</Typography>
+          {ticket?.status && (
+            <Chip
+              size="small"
+              color="primary"
+              variant="outlined"
+              label={formatMessage(this.props.intl, MODULE_NAME, `ticket.ticketStatus.${ticket.status}`)}
+            />
+          )}
+        </div>
+        {actions.length > 0 && (
+          <div className={classes.statusActions} data-testid="grievance-status-actions">
+            {actions.map((action) => (
+              <Button
+                key={action.id}
+                data-testid={`grievance-action-${action.id}`}
+                color="primary"
+                variant={action.primary ? 'contained' : 'outlined'}
+                onClick={action.run}
+                disabled={this.props.submittingMutation}
+              >
+                <FormattedMessage module={MODULE_NAME} id={`ticket.action.${action.id}`} />
+              </Button>
+            ))}
+          </div>
+        )}
+      </Paper>
+    );
   };
 
   renderDialog = () => {
@@ -484,6 +553,7 @@ class EditTicketPage extends Component {
     const paymentWindowLabel = this.getPaymentWindowLabel();
     return (
       <div className={classes.page}>
+        {this.renderHeader(propsReadOnly)}
         <Grid container>
           <Grid item xs={12}>
             <Paper className={classes.paper}>
@@ -754,23 +824,15 @@ class EditTicketPage extends Component {
                     required={false}
                     readOnly
                   />
-                  {!propsReadOnly && this.statusActions().length > 0 && (
-                    <div className={classes.statusActions} data-testid="grievance-status-actions">
-                      {this.statusActions().map((action) => (
-                        <Button
-                          key={action.id}
-                          data-testid={`grievance-action-${action.id}`}
-                          size="small"
-                          color="primary"
-                          variant={action.primary ? 'contained' : 'outlined'}
-                          onClick={action.run}
-                          disabled={this.props.submittingMutation}
-                        >
-                          <FormattedMessage module={MODULE_NAME} id={`ticket.action.${action.id}`} />
-                        </Button>
-                      ))}
-                    </div>
-                  )}
+                </Grid>
+                <Grid item xs={12} className={classes.item}>
+                  <TextInput
+                    module={MODULE_NAME}
+                    label="ticket.location"
+                    value={this.locationLabel() || formatMessage(this.props.intl, MODULE_NAME, 'ticket.location.none')}
+                    onChange={() => null}
+                    readOnly
+                  />
                 </Grid>
                 <Grid item xs={6} className={classes.item}>
                   <TextInput
@@ -828,10 +890,12 @@ class EditTicketPage extends Component {
                 <Grid item xs={6} className={classes.item}>
                   <PublishedComponent
                     pubRef="grievanceSocialProtection.ChannelPicker"
+                    formOnly
                     value={stateEdited.channel}
                     onChange={(v) => this.updateAttribute('channel', v)}
                     required
-                    readOnly={propsReadOnly}
+                    // a grievance that came in through the mobile app or USSD keeps that channel
+                    readOnly={propsReadOnly || isAppChannel(this.props.ticket?.channel)}
                   />
                 </Grid>
                 {/* choosing the handler is the assign right's (127008): nobody else sees the picker */}
@@ -964,7 +1028,7 @@ const mapStateToProps = (state, props) => ({
 
 const mapDispatchToProps = (dispatch) => bindActionCreators(
   {
-    fetchTicket, updateTicket, closeTicket, resolveGrievance, sendBackTicket, journalize,
+    fetchTicket, updateTicket, closeTicket, resolveGrievance, sendBackTicket, reopenTicket, journalize,
   },
   dispatch,
 );

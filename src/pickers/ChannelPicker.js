@@ -7,6 +7,11 @@ const PAGE_SIZE = 100;
  * The configured names are only a fallback for a database with no channels yet. One entry per name,
  * ignoring case, so "Mobile app" and "Mobile App" are not both offered.
  */
+/** Channels only the mobile app and the USSD service file under: never offered on the web forms. */
+const APP_CHANNELS = ["mobile app", "ussd"];
+
+export const isAppChannel = (name) => APP_CHANNELS.includes(`${name ?? ""}`.trim().toLowerCase());
+
 function channelOptionsFrom(channels, fallback) {
   const seen = new Set();
   return (channels.length ? channels : fallback).filter((name) => {
@@ -51,6 +56,8 @@ function ChannelPicker(props) {
     filterSelectedOptions,
     placeholder,
     multiple,
+    // on the filing and edit forms: leave out Mobile App and USSD (searching may still use them)
+    formOnly = false,
   } = props;
   const { formatMessage } = useTranslations("ticket");
 
@@ -70,7 +77,8 @@ function ChannelPicker(props) {
   );
   const channelOptions = data?.grievanceChannels?.edges?.map(({ node }) => node.name) ?? [];
   const fallbackOptions = fallbackData?.grievanceConfig?.grievanceChannels ?? [];
-  const options = channelOptionsFrom(channelOptions, fallbackOptions);
+  const allOptions = channelOptionsFrom(channelOptions, fallbackOptions);
+  const options = formOnly ? allOptions.filter((name) => !isAppChannel(name)) : allOptions;
 
   return (
     <Autocomplete

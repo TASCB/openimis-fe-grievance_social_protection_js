@@ -291,6 +291,7 @@ function CreateTicketPage({
               <Grid item xs={6}>
                 <PublishedComponent
                   pubRef="grievanceSocialProtection.ChannelPicker"
+                  formOnly
                   value={stateEdited.channel}
                   onChange={(v) => updateAttribute("channel", v)}
                   readOnly={isSaved}

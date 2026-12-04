@@ -723,6 +723,7 @@ class AddTicketPage extends Component {
                 <Grid item xs={6} className={classes.item}>
                   <PublishedComponent
                     pubRef="grievanceSocialProtection.ChannelPicker"
+                    formOnly
                     value={stateEdited.channel}
                     onChange={(v) => this.updateAttribute("channel", v)}
                     required
