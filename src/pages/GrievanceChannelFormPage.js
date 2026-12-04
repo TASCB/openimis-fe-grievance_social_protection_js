@@ -1,3 +1,4 @@
+import Alert from "@material-ui/lab/Alert";
 import React, { useEffect, useRef, useState } from "react";
 import { injectIntl } from "react-intl";
 import { connect } from "react-redux";
@@ -53,7 +54,9 @@ function GrievanceChannelFormPage(props) {
   const confirmedAction = useRef(null);
 
   const isCreate = mode === "create";
-  const canEdit = rights.includes(RIGHT_GRIEVANCE_CHANNEL_UPDATE);
+  // the default channels (Web, Mobile App, USSD) are never edited or deleted
+  const isProtected = !isCreate && !!grievanceChannel?.isProtected;
+  const canEdit = rights.includes(RIGHT_GRIEVANCE_CHANNEL_UPDATE) && !isProtected;
   const readOnly = !isCreate && !canEdit;
 
   useEffect(() => {
@@ -124,12 +127,12 @@ function GrievanceChannelFormPage(props) {
 
   const canAccess = isCreate
     ? rights.includes(RIGHT_GRIEVANCE_CHANNEL_CREATE)
-    : canEdit || rights.includes(RIGHT_GRIEVANCE_CHANNEL_VIEW);
+    : rights.includes(RIGHT_GRIEVANCE_CHANNEL_UPDATE) || rights.includes(RIGHT_GRIEVANCE_CHANNEL_VIEW);
 
   if (!canAccess) return null;
 
   const actions =
-    !isCreate && rights.includes(RIGHT_GRIEVANCE_CHANNEL_DELETE)
+    !isCreate && !isProtected && rights.includes(RIGHT_GRIEVANCE_CHANNEL_DELETE)
       ? [
           {
             doIt: onDelete,
@@ -144,6 +147,11 @@ function GrievanceChannelFormPage(props) {
     <div className={classes.page}>
       <Helmet title={formatMessage(intl, MODULE_NAME, titleKey)} />
       <ProgressOrError progress={fetchingGrievanceChannel && !isCreate} error={errorGrievanceChannel} />
+      {isProtected && (
+        <Alert severity="info" style={{ margin: 16 }}>
+          {formatMessage(intl, MODULE_NAME, "grievanceChannel.protectedHelp")}
+        </Alert>
+      )}
       {(isCreate || grievanceChannel) && (
         <Form
           key={resetKey}

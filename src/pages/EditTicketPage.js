@@ -834,16 +834,19 @@ class EditTicketPage extends Component {
                     readOnly={propsReadOnly}
                   />
                 </Grid>
-                <Grid item xs={6} className={classes.item}>
-                  <PublishedComponent
-                    pubRef="admin.UserPicker"
-                    value={stateEdited.attendingStaff}
-                    module="core"
-                    label="Assigned To/Attending Staff"
-                    onChange={(v) => this.updateAttribute('attendingStaff', v)}
-                    readOnly={propsReadOnly || !this.hasRight(RIGHT_TICKET_ASSIGN)}
-                  />
-                </Grid>
+                {/* choosing the handler is the assign right's (127008): nobody else sees the picker */}
+                {this.hasRight(RIGHT_TICKET_ASSIGN) && (
+                  <Grid item xs={6} className={classes.item}>
+                    <PublishedComponent
+                      pubRef="admin.UserPicker"
+                      value={stateEdited.attendingStaff}
+                      module="core"
+                      label={formatMessage(this.props.intl, MODULE_NAME, 'ticket.handledBy')}
+                      onChange={(v) => this.updateAttribute('attendingStaff', v)}
+                      readOnly={propsReadOnly}
+                    />
+                  </Grid>
+                )}
                 <Grid item xs={6} className={classes.item}>
                   <TextInput
                     module={MODULE_NAME}

@@ -2,10 +2,19 @@ import React from "react";
 import { useTranslations, Autocomplete, useGraphqlQuery } from "@openimis/fe-core";
 
 const PAGE_SIZE = 100;
-const REQUIRED_CHANNELS = ["Web", "USSD", "Mobile App", "Call Center"];
-
-function mergeChannelOptions(...channelLists) {
-  return Array.from(new Set(REQUIRED_CHANNELS.concat(...channelLists).filter(Boolean)));
+/**
+ * The active channels from the channels list, which always holds the defaults (Web, Mobile App, USSD).
+ * The configured names are only a fallback for a database with no channels yet. One entry per name,
+ * ignoring case, so "Mobile app" and "Mobile App" are not both offered.
+ */
+function channelOptionsFrom(channels, fallback) {
+  const seen = new Set();
+  return (channels.length ? channels : fallback).filter((name) => {
+    const key = `${name ?? ""}`.trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 const CHANNELS_QUERY = `
@@ -61,7 +70,7 @@ function ChannelPicker(props) {
   );
   const channelOptions = data?.grievanceChannels?.edges?.map(({ node }) => node.name) ?? [];
   const fallbackOptions = fallbackData?.grievanceConfig?.grievanceChannels ?? [];
-  const options = mergeChannelOptions(channelOptions, fallbackOptions);
+  const options = channelOptionsFrom(channelOptions, fallbackOptions);
 
   return (
     <Autocomplete

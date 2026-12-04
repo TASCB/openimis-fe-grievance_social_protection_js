@@ -740,70 +740,64 @@ class AddTicketPage extends Component {
                   />
                 </Grid> */}
 
-                <Grid item xs={6} className={classes.item}>
-                  <PublishedComponent
-                    pubRef="admin.UserPicker"
-                    value={stateEdited.attendingStaff}
-                    module="core"
-                    label="Assigned To/Attending Staff"
-                    onChange={(v) => this.updateAttribute("attendingStaff", v)}
-                    readOnly={isSaved}
-                  />
-                </Grid>
+                {/* the location always starts on a row of its own */}
+                <Grid item xs={12}>
+                  <Grid container>
+                    {hasSingleAssignedLocation && (
+                      <Grid item xs={6} className={classes.item}>
+                        <TextInput
+                          module={MODULE_NAME}
+                          label="ticket.location.assigned"
+                          value={locationOptionLabel(stateEdited.eventLocation)}
+                          onChange={() => {}}
+                          readOnly
+                        />
+                      </Grid>
+                    )}
 
-                {hasSingleAssignedLocation && (
-                  <Grid item xs={6} className={classes.item}>
-                    <TextInput
-                      module={MODULE_NAME}
-                      label="ticket.location.assigned"
-                      value={locationOptionLabel(stateEdited.eventLocation)}
-                      onChange={() => {}}
-                      readOnly
-                    />
-                  </Grid>
-                )}
+                    {mustChooseLocation && (
+                      <Grid item xs={6} className={classes.item}>
+                        <SelectInput
+                          module={MODULE_NAME}
+                          label="ticket.location.choose"
+                          value={stateEdited.eventLocation?.id ?? null}
+                          onChange={this.updateAssignedLocationChoice}
+                          options={[
+                            { value: null, label: "-" },
+                            ...assignedLocations.map((location) => ({
+                              value: location.id,
+                              label: locationOptionLabel(location),
+                            })),
+                          ]}
+                          required
+                          readOnly={isSaved}
+                        />
+                        {locationChoiceMissing && (
+                          <Alert severity="info" className={classes.descriptionHelperAlert}>
+                            <FormattedMessage module={MODULE_NAME} id="ticket.location.choose.help" />
+                          </Alert>
+                        )}
+                      </Grid>
+                    )}
 
-                {mustChooseLocation && (
-                  <Grid item xs={6} className={classes.item}>
-                    <SelectInput
-                      module={MODULE_NAME}
-                      label="ticket.location.choose"
-                      value={stateEdited.eventLocation?.id ?? null}
-                      onChange={this.updateAssignedLocationChoice}
-                      options={[
-                        { value: null, label: "-" },
-                        ...assignedLocations.map((location) => ({
-                          value: location.id,
-                          label: locationOptionLabel(location),
-                        })),
-                      ]}
-                      required
-                      readOnly={isSaved}
-                    />
-                    {locationChoiceMissing && (
-                      <Alert severity="info" className={classes.descriptionHelperAlert}>
-                        <FormattedMessage module={MODULE_NAME} id="ticket.location.choose.help" />
-                      </Alert>
+                    {hasNoAssignedLocation && (
+                      <>
+                        <TicketLocationFields
+                          value={stateEdited}
+                          onChange={this.updateLocation}
+                          readOnly={isSaved}
+                          required={false}
+                          gridItemClassName={classes.item}
+                        />
+                        <Grid item xs={12} className={classes.item}>
+                          <Alert severity="info" className={classes.descriptionHelperAlert}>
+                            <FormattedMessage module={MODULE_NAME} id="ticket.location.optionalHelp" />
+                          </Alert>
+                        </Grid>
+                      </>
                     )}
                   </Grid>
-                )}
-
-                {hasNoAssignedLocation && (
-                  <>
-                    <TicketLocationFields
-                      value={stateEdited}
-                      onChange={this.updateLocation}
-                      readOnly={isSaved}
-                      required={false}
-                      gridItemClassName={classes.item}
-                    />
-                    <Grid item xs={12} className={classes.item}>
-                      <Alert severity="info" className={classes.descriptionHelperAlert}>
-                        <FormattedMessage module={MODULE_NAME} id="ticket.location.optionalHelp" />
-                      </Alert>
-                    </Grid>
-                  </>
-                )}
+                </Grid>
 
                 <Grid item xs={12} className={classes.item}>
                   <TextInput

@@ -124,7 +124,20 @@ function GrievanceChannelsSearcher({
 
   const itemFormatters = () => {
     return [
-      (channel) => channel.name,
+      (channel) => (
+        <>
+          {channel.name}
+          {channel.isProtected && (
+            <Chip
+              size="small"
+              variant="outlined"
+              className={classes.statusChip}
+              style={{ marginLeft: 8 }}
+              label={formatMessage(intl, MODULE_NAME, "grievanceChannel.default")}
+            />
+          )}
+        </>
+      ),
       (channel) => (
         <Chip
           size="small"
@@ -138,7 +151,8 @@ function GrievanceChannelsSearcher({
       ),
       (channel) => (
         <div className={classes.actionCell}>
-          {rights.includes(RIGHT_GRIEVANCE_CHANNEL_UPDATE) && (
+          {/* the default channels (Web, Mobile App, USSD) are never edited or deleted */}
+          {rights.includes(RIGHT_GRIEVANCE_CHANNEL_UPDATE) && !channel.isProtected && (
             <Tooltip title={formatMessage(intl, MODULE_NAME, "grievanceChannel.editTooltip")}>
               <IconButton
                 className={classes.actionButton}
@@ -156,7 +170,7 @@ function GrievanceChannelsSearcher({
               </IconButton>
             </Tooltip>
           )}
-          {rights.includes(RIGHT_GRIEVANCE_CHANNEL_DELETE) && (
+          {rights.includes(RIGHT_GRIEVANCE_CHANNEL_DELETE) && !channel.isProtected && (
             <Tooltip title={formatMessage(intl, MODULE_NAME, "grievanceChannel.deleteTooltip")}>
               <IconButton
                 className={classes.actionButton}

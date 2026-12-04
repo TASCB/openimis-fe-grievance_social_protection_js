@@ -483,5 +483,8 @@
   "startWork.mutation.label": "Start work on grievance {code}",
   "resolveTicket.mutation.label": "Resolve grievance {code}",
   "sendBackTicket.mutation.label": "Send back grievance {code}",
-  "closeTicket.mutation.label": "Close grievance {code}"
+  "closeTicket.mutation.label": "Close grievance {code}",
+  "grievanceChannel.default": "Default",
+  "grievanceChannel.protectedHelp": "This is a default channel. The web and mobile apps and the USSD service file grievances under it, so it cannot be changed or deleted.",
+  "ticket.handledBy": "Handled by"
 }

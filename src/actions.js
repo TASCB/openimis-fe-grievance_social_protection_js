@@ -80,7 +80,7 @@ const GRIEVANCE_TYPE_PROJECTION = () => [
 ];
 
 const GRIEVANCE_CATEGORY_PROJECTION = () => ["id", "code", "name", "timeline", "isActive"];
-const GRIEVANCE_CHANNEL_PROJECTION = () => ["id", "code", "name", "isActive"];
+const GRIEVANCE_CHANNEL_PROJECTION = () => ["id", "code", "name", "isActive", "isProtected"];
 const LOCATION_PROJECTION = "id uuid code name type";
 const EXTERNAL_REPORTER_PROJECTION = () => [
   "externalReporterFirstName",
