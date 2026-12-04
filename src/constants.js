@@ -15,13 +15,6 @@ export const TICKET_STATUS = [
 
 // The status moves an edit may make (the backend refuses the rest); reopening has its own action.
 // Work moves a grievance to In progress, so an untouched Received grievance cannot be resolved or closed.
-export const TICKET_STATUS_MOVES = {
-  [TICKET_STATUSES.RECEIVED]: [TICKET_STATUSES.IN_PROGRESS],
-  [TICKET_STATUSES.OPEN]: [TICKET_STATUSES.IN_PROGRESS],
-  [TICKET_STATUSES.IN_PROGRESS]: [TICKET_STATUSES.RESOLVED, TICKET_STATUSES.CLOSED],
-  [TICKET_STATUSES.RESOLVED]: [TICKET_STATUSES.CLOSED],
-  [TICKET_STATUSES.CLOSED]: [],
-};
 
 export const TICKET_PRIORITY = ["Critical", "High", "Normal", "Low"];
 
@@ -37,6 +30,9 @@ export const RIGHT_TICKET_APPROVE_SENSITIVE = 127007;
 // Split out of RIGHT_TICKET_EDIT: choosing the handler and reopening.
 export const RIGHT_TICKET_ASSIGN = 127008;
 export const RIGHT_TICKET_REOPEN = 127009;
+// Confirm and close (after Resolve, or directly from In progress together with RIGHT_TICKET_RESOLVE),
+// and sending a resolution back to In progress.
+export const RIGHT_TICKET_CLOSE = 127011;
 // The setup lists: open the list's page, add, edit, delete. Filing reads the lists with RIGHT_TICKET_SEARCH.
 export const RIGHT_GRIEVANCE_CATEGORY_VIEW = 127100;
 export const RIGHT_GRIEVANCE_CATEGORY_CREATE = 127101;

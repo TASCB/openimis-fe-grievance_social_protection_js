@@ -32,6 +32,7 @@ import {
   MODULE_NAME,
   RIGHT_TICKET_COMMENT_CREATE,
   RIGHT_TICKET_COMMENT_VIEW,
+  RIGHT_TICKET_CLOSE,
   RIGHT_TICKET_RESOLVE,
   TICKET_STATUSES,
 } from '../constants';
@@ -203,8 +204,12 @@ class TicketCommentPanel extends Component {
     !this.isReadOnly() && this.hasCommentAccess()
   );
 
+  // marking a comment as the resolution resolves and closes in one step: both rights, once work started
   canResolveComments = () => (
-    this.canViewComments() && this.hasRight(RIGHT_TICKET_RESOLVE)
+    this.canViewComments()
+    && this.hasRight(RIGHT_TICKET_RESOLVE)
+    && this.hasRight(RIGHT_TICKET_CLOSE)
+    && [TICKET_STATUSES.IN_PROGRESS, TICKET_STATUSES.RESOLVED].includes(this.props.ticket?.status)
   );
 
   canAccessPanel = () => (

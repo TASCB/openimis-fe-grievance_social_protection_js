@@ -25,6 +25,7 @@ const GRIEVANCE_CONFIGURATION_PROJECTION = () => [
   "grievanceFlags",
   "grievanceChannels",
   "grievanceDefaultResolutionsByCategory{category, resolutionTime}",
+  "resolutionOutcomes{code, label}",
 ];
 
 const GRIEVANCE_REPORT_PROJECTION = () => [
@@ -999,6 +1000,43 @@ export function closeTicket(ticket, closingComment, commenter, commenterType, cl
       clientMutationLabel,
       requestedDateTime,
     },
+  );
+}
+
+function ticketAction(name, actionType, params, clientMutationLabel) {
+  const mutation = formatMutation(name, params, clientMutationLabel);
+  return graphql(
+    mutation.payload,
+    [REQUEST(ACTION_TYPE.MUTATION), SUCCESS(actionType), ERROR(ACTION_TYPE.MUTATION)],
+    {
+      clientMutationId: mutation.clientMutationId,
+      clientMutationLabel,
+      requestedDateTime: new Date(),
+    },
+  );
+}
+
+/** In progress -> Resolved: what was done (required), the outcome, how the complainant was told. */
+export function resolveGrievance(id, comment, outcome, complainantInformed, clientMutationLabel) {
+  return ticketAction(
+    "resolveTicket",
+    ACTION_TYPE.RESOLVE_TICKET,
+    `id: "${id}"
+    comment: "${formatGQLString(comment)}"
+    outcome: "${formatGQLString(outcome)}"
+    ${complainantInformed ? `complainantInformed: "${formatGQLString(complainantInformed)}"` : ""}`,
+    clientMutationLabel,
+  );
+}
+
+/** Resolved -> In progress: the complainant says it is not fixed. */
+export function sendBackTicket(id, reason, clientMutationLabel) {
+  return ticketAction(
+    "sendBackTicket",
+    ACTION_TYPE.SEND_BACK_TICKET,
+    `id: "${id}"
+    reason: "${formatGQLString(reason)}"`,
+    clientMutationLabel,
   );
 }
 

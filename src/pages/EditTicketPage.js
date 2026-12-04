@@ -22,26 +22,32 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  MenuItem,
+  TextField,
 } from '@material-ui/core';
 import {
   journalize,
   TextInput,
   PublishedComponent,
   FormattedMessage,
+  formatMessage,
+  formatMessageWithValues,
 } from '@openimis/fe-core';
+import { injectIntl } from 'react-intl';
 import _ from 'lodash';
 import { Save } from '@material-ui/icons';
-import { closeTicket, updateTicket, fetchTicket } from '../actions';
+import {
+  closeTicket, updateTicket, fetchTicket, resolveGrievance, sendBackTicket,
+} from '../actions';
 import {
   EMPTY_STRING,
   LEGACY_REPORTER_TYPE,
   MODULE_NAME,
   RIGHT_TICKET_ASSIGN,
+  RIGHT_TICKET_CLOSE,
   RIGHT_TICKET_EDIT,
   RIGHT_TICKET_RESOLVE,
-  TICKET_STATUS,
   TICKET_STATUSES,
-  TICKET_STATUS_MOVES,
 } from '../constants';
 import TicketPrintTemplate from '../components/TicketPrintTemplate';
 import GrievantTypePicker from '../pickers/GrievantTypePicker';
@@ -69,6 +75,12 @@ const styles = (theme) => ({
     height: '100%',
   },
   descriptionHelperAlert: {
+    marginTop: theme.spacing(1),
+  },
+  statusActions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing(1),
     marginTop: theme.spacing(1),
   },
 });
@@ -108,8 +120,11 @@ class EditTicketPage extends Component {
       benefitPlan: null,
       grievanceConfig: {},
       validationErrors: [],
-      closingDialogOpen: false,
-      closingComment: EMPTY_STRING,
+      // the open action dialog: null, 'resolve', 'close' or 'sendBack'
+      dialog: null,
+      dialogText: EMPTY_STRING,
+      outcome: EMPTY_STRING,
+      complainantInformed: EMPTY_STRING,
     };
   }
 
@@ -130,38 +145,104 @@ class EditTicketPage extends Component {
     }
   }
 
-  isClosingTransition = () => {
-    const { ticket } = this.props;
-    const { stateEdited } = this.state;
-    return (
-      stateEdited?.status === TICKET_STATUSES.CLOSED
-      && ticket?.status !== TICKET_STATUSES.CLOSED
-    );
-  };
-
   hasRight = (right) => (this.props.rights || []).includes(right);
 
   canEditTicket = () => this.hasRight(RIGHT_TICKET_EDIT);
 
-  canResolveTicket = () => this.hasRight(RIGHT_TICKET_RESOLVE);
+  status = () => this.props.ticket?.status;
 
-  canCloseTicket = () => (
-    this.canEditTicket() && this.canResolveTicket()
+  // Each status change is an action with its own right; the status field itself is read-only.
+  //   Received/Open -> Start work (edit)   In progress -> Resolve (resolve), Close (resolve + close)
+  //   Resolved -> Confirm and close, Send back (close)   Closed -> Reopen (in the form's toolbar)
+  statusActions = () => {
+    const status = this.status();
+    const can = (...rights) => rights.every(this.hasRight);
+    if ([TICKET_STATUSES.RECEIVED, TICKET_STATUSES.OPEN].includes(status)) {
+      return can(RIGHT_TICKET_EDIT) ? [{ id: 'startWork', primary: true, run: this.startWork }] : [];
+    }
+    if (status === TICKET_STATUSES.IN_PROGRESS) {
+      return [
+        can(RIGHT_TICKET_RESOLVE) && { id: 'resolve', primary: true, run: () => this.openDialog('resolve') },
+        can(RIGHT_TICKET_RESOLVE, RIGHT_TICKET_CLOSE)
+          && { id: 'closeDirect', run: () => this.openDialog('close') },
+      ].filter(Boolean);
+    }
+    if (status === TICKET_STATUSES.RESOLVED) {
+      return can(RIGHT_TICKET_CLOSE)
+        ? [
+          { id: 'confirmClose', primary: true, run: () => this.openDialog('close') },
+          { id: 'sendBack', run: () => this.openDialog('sendBack') },
+        ]
+        : [];
+    }
+    return [];
+  };
+
+  resolutionOutcomes = () => this.props.grievanceConfig?.resolutionOutcomes ?? [];
+
+  mutationLabel = (key) => formatMessageWithValues(
+    this.props.intl,
+    MODULE_NAME,
+    key,
+    { code: this.props.ticket?.code ?? EMPTY_STRING },
   );
 
-  // the stored status and the moves allowed from it; resolving and closing also need the resolve right
-  availableStatuses = () => {
-    const current = this.props.ticket?.status;
-    const moves = (TICKET_STATUS_MOVES[current] || []).filter(
-      (status) => this.canResolveTicket()
-        || ![TICKET_STATUSES.RESOLVED, TICKET_STATUSES.CLOSED].includes(status),
+  openDialog = (dialog) => this.setState({
+    dialog,
+    dialogText: EMPTY_STRING,
+    outcome: this.resolutionOutcomes().length === 1 ? this.resolutionOutcomes()[0].code : EMPTY_STRING,
+    complainantInformed: EMPTY_STRING,
+  });
+
+  closeDialog = () => this.setState({ dialog: null });
+
+  startWork = () => {
+    this.props.updateTicket(
+      { ...this.props.ticket, status: TICKET_STATUSES.IN_PROGRESS },
+      this.mutationLabel('startWork.mutation.label'),
     );
-    return TICKET_STATUS.filter((status) => status === current || moves.includes(status));
+  };
+
+  dialogComplete = () => {
+    const { dialog, dialogText, outcome } = this.state;
+    if (!dialogText.trim()) return false;
+    return dialog !== 'resolve' || !!outcome;
+  };
+
+  confirmDialog = () => {
+    const { ticket, user } = this.props;
+    const {
+      dialog, dialogText, outcome, complainantInformed,
+    } = this.state;
+    if (!this.dialogComplete()) return;
+    const text = dialogText.trim();
+    if (dialog === 'resolve') {
+      this.props.resolveGrievance(
+        ticket.id,
+        text,
+        outcome,
+        complainantInformed.trim(),
+        this.mutationLabel('resolveTicket.mutation.label'),
+      );
+    } else if (dialog === 'sendBack') {
+      this.props.sendBackTicket(ticket.id, text, this.mutationLabel('sendBackTicket.mutation.label'));
+    } else if (dialog === 'close') {
+      // only the closing comment: unsaved edits on the form are not slipped in with the close
+      this.props.closeTicket(
+        { id: ticket.id },
+        text,
+        user,
+        'user',
+        this.mutationLabel('closeTicket.mutation.label'),
+      );
+    }
+    this.setState({ dialog: null });
   };
 
   persistTicket = () => {
     this.props.updateTicket(
-      this.state.stateEdited,
+      // an edit never changes the status: that is what the actions are for
+      { ...this.state.stateEdited, status: this.props.ticket?.status },
       `updated ticket ${this.state.stateEdited.code}`,
     );
   };
@@ -174,32 +255,97 @@ class EditTicketPage extends Component {
       this.setState({ validationErrors });
       return;
     }
-    if (this.isClosingTransition()) {
-      if (!this.canCloseTicket()) return;
-      this.setState({ closingDialogOpen: true, closingComment: EMPTY_STRING });
-      return;
-    }
     this.persistTicket();
   };
 
-  confirmClose = () => {
-    const { user } = this.props;
-    const { stateEdited, closingComment } = this.state;
-    if (!this.canCloseTicket()) return;
-    if (!closingComment || !closingComment.trim()) return;
-
-    this.props.closeTicket(
-      stateEdited,
-      closingComment.trim(),
-      user,
-      'user',
-      `Closed ticket ${stateEdited.code}`,
+  renderDialog = () => {
+    const {
+      dialog, dialogText, outcome, complainantInformed,
+    } = this.state;
+    const direct = dialog === 'close' && this.status() !== TICKET_STATUSES.RESOLVED;
+    const keys = {
+      resolve: {
+        title: 'ticket.resolve.dialog.title',
+        prompt: 'ticket.resolve.dialog.prompt',
+        text: 'ticket.resolve.dialog.comment',
+        confirm: 'ticket.action.resolve',
+      },
+      close: {
+        title: 'ticket.closing.dialog.title',
+        prompt: direct ? 'ticket.closing.dialog.promptDirect' : 'ticket.closing.dialog.prompt',
+        text: 'ticket.closing.dialog.comment',
+        confirm: 'ticket.closing.dialog.confirm',
+      },
+      sendBack: {
+        title: 'ticket.sendBack.dialog.title',
+        prompt: 'ticket.sendBack.dialog.prompt',
+        text: 'ticket.sendBack.dialog.reason',
+        confirm: 'ticket.action.sendBack',
+      },
+    }[dialog];
+    const label = (key) => formatMessage(this.props.intl, MODULE_NAME, key);
+    return (
+      <>
+        <DialogTitle>
+          <FormattedMessage module={MODULE_NAME} id={keys.title} />
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" style={{ marginBottom: 12 }}>
+            <FormattedMessage module={MODULE_NAME} id={keys.prompt} />
+          </Typography>
+          <TextField
+            label={label(keys.text)}
+            value={dialogText}
+            onChange={(e) => this.setState({ dialogText: e.target.value })}
+            required
+            multiline
+            minRows={4}
+            fullWidth
+            autoFocus
+            inputProps={{ 'data-testid': 'grievance-dialog-text' }}
+          />
+          {dialog === 'resolve' && (
+            <>
+              <TextField
+                select
+                label={label('ticket.resolve.dialog.outcome')}
+                value={outcome}
+                onChange={(e) => this.setState({ outcome: e.target.value })}
+                required
+                fullWidth
+                margin="normal"
+                inputProps={{ 'data-testid': 'grievance-dialog-outcome' }}
+              >
+                {this.resolutionOutcomes().map((o) => (
+                  <MenuItem key={o.code} value={o.code}>{o.label}</MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label={label('ticket.resolve.dialog.informed')}
+                value={complainantInformed}
+                onChange={(e) => this.setState({ complainantInformed: e.target.value })}
+                fullWidth
+                margin="normal"
+              />
+            </>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={this.closeDialog}>
+            <FormattedMessage module={MODULE_NAME} id="ticket.action.cancel" />
+          </Button>
+          <Button
+            data-testid="grievance-dialog-confirm"
+            onClick={this.confirmDialog}
+            color="primary"
+            variant="contained"
+            disabled={!this.dialogComplete()}
+          >
+            <FormattedMessage module={MODULE_NAME} id={keys.confirm} />
+          </Button>
+        </DialogActions>
+      </>
     );
-    this.setState({ closingDialogOpen: false, closingComment: EMPTY_STRING });
-  };
-
-  cancelClose = () => {
-    this.setState({ closingDialogOpen: false, closingComment: EMPTY_STRING });
   };
 
   updateAttribute = (k, v) => {
@@ -603,12 +749,28 @@ class EditTicketPage extends Component {
                 <Grid item xs={6} className={classes.item}>
                   <PublishedComponent
                     pubRef="grievanceSocialProtection.TicketStatusPicker"
-                    value={stateEdited.status}
-                    onChange={(v) => this.updateAttribute('status', v)}
+                    value={this.props.ticket?.status}
+                    onChange={() => null}
                     required={false}
-                    readOnly={propsReadOnly}
-                    statuses={this.availableStatuses()}
+                    readOnly
                   />
+                  {!propsReadOnly && this.statusActions().length > 0 && (
+                    <div className={classes.statusActions} data-testid="grievance-status-actions">
+                      {this.statusActions().map((action) => (
+                        <Button
+                          key={action.id}
+                          data-testid={`grievance-action-${action.id}`}
+                          size="small"
+                          color="primary"
+                          variant={action.primary ? 'contained' : 'outlined'}
+                          onClick={action.run}
+                          disabled={this.props.submittingMutation}
+                        >
+                          <FormattedMessage module={MODULE_NAME} id={`ticket.action.${action.id}`} />
+                        </Button>
+                      ))}
+                    </div>
+                  )}
                 </Grid>
                 <Grid item xs={6} className={classes.item}>
                   <TextInput
@@ -751,7 +913,6 @@ class EditTicketPage extends Component {
                       disabled={
                         propsReadOnly
                         || !this.doesTicketChange()
-                        || (this.isClosingTransition() && !this.canCloseTicket())
                       }
                     >
                       <Save />
@@ -772,41 +933,12 @@ class EditTicketPage extends Component {
         </div>
 
         <Dialog
-          open={this.state.closingDialogOpen}
-          onClose={this.cancelClose}
+          open={!!this.state.dialog}
+          onClose={this.closeDialog}
           fullWidth
           maxWidth="sm"
         >
-          <DialogTitle>
-            <FormattedMessage module={MODULE_NAME} id="ticket.closing.dialog.title" />
-          </DialogTitle>
-          <DialogContent>
-            <Typography variant="body2" style={{ marginBottom: 12 }}>
-              <FormattedMessage module={MODULE_NAME} id="ticket.closing.dialog.prompt" />
-            </Typography>
-            <TextInput
-              module={MODULE_NAME}
-              label="ticket.closing.dialog.comment"
-              value={this.state.closingComment}
-              onChange={(v) => this.setState({ closingComment: v })}
-              required
-              multiline
-              rows={4}
-            />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={this.cancelClose}>
-              <FormattedMessage module={MODULE_NAME} id="ticket.closing.dialog.cancel" />
-            </Button>
-            <Button
-              onClick={this.confirmClose}
-              color="primary"
-              variant="contained"
-              disabled={!this.state.closingComment || !this.state.closingComment.trim()}
-            >
-              <FormattedMessage module={MODULE_NAME} id="ticket.closing.dialog.confirm" />
-            </Button>
-          </DialogActions>
+          {this.state.dialog && this.renderDialog()}
         </Dialog>
       </div>
     );
@@ -829,13 +961,13 @@ const mapStateToProps = (state, props) => ({
 
 const mapDispatchToProps = (dispatch) => bindActionCreators(
   {
-    fetchTicket, updateTicket, closeTicket, journalize,
+    fetchTicket, updateTicket, closeTicket, resolveGrievance, sendBackTicket, journalize,
   },
   dispatch,
 );
 
 export default withTheme(
   withStyles(styles)(
-    connect(mapStateToProps, mapDispatchToProps)(EditTicketPage),
+    connect(mapStateToProps, mapDispatchToProps)(injectIntl(EditTicketPage)),
   ),
 );

@@ -22,6 +22,8 @@ export const ACTION_TYPE = {
   CLOSE_TICKET: "CLOSE_TICKET",
   RESOLVE_BY_COMMENT: "RESOLVE_BY_COMMENT",
   REOPEN_TICKET: "REOPEN_TICKET",
+  RESOLVE_TICKET: "RESOLVE_TICKET",
+  SEND_BACK_TICKET: "SEND_BACK_TICKET",
   CLEAR_TICKET: "CLEAR_TICKET",
 };
 
@@ -583,6 +585,10 @@ function reducer(
       return dispatchMutationResp(state, "closeTicket", action);
     case SUCCESS(ACTION_TYPE.REOPEN_TICKET):
       return dispatchMutationResp(state, "reopenTicket", action);
+    case SUCCESS(ACTION_TYPE.RESOLVE_TICKET):
+      return dispatchMutationResp(state, "resolveTicket", action);
+    case SUCCESS(ACTION_TYPE.SEND_BACK_TICKET):
+      return dispatchMutationResp(state, "sendBackTicket", action);
     case "TICKET_MUTATION_REQ":
       return dispatchMutationReq(state, action);
     case "TICKET_MUTATION_ERR":
